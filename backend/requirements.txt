@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+langchain
+langchain-community
+langchain-openai
+faiss-cpu
+sentence-transformers
+beautifulsoup4
+python-dotenv
+gradio>=6.0

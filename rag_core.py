@@ -34,7 +34,10 @@ _embeddings: HuggingFaceEmbeddings | None = None
 def get_embeddings() -> HuggingFaceEmbeddings:
     global _embeddings
     if _embeddings is None:
-        _embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+        # Explicit CPU: on ZeroGPU Spaces the CUDA emulation leaves the model weights all zero.
+        _embeddings = HuggingFaceEmbeddings(
+            model_name=EMBEDDING_MODEL, model_kwargs={"device": "cpu"}
+        )
     return _embeddings
 
 

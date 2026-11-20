@@ -46,40 +46,45 @@ still do.
 
 ## Phase 3 - Backend / frontend split (R2)
 
-**Owner:** _TBD_
+**Owner:** _TBD_ · Instructor update: separate frontends for GRADE and RoB2. Deployment is
+on Hugging Face Spaces (no Docker).
 
-- [ ] `backend/` - FastAPI service that loads both FAISS indices and the LLM cache once at
+- [x] `backend/` - FastAPI service that loads both FAISS indices and the LLM cache once at
       startup and exposes:
-  - `POST /chat` - `{domain, question, audience, model, history}` → `{answer, sources, contexts}`
+  - `POST /chat` - `{domain, question, audience, model, history}` → `{answer, sources, source_statuses}`
   - `POST /feedback` - stores a rating in `feedback.jsonl`
   - `GET /health`, `GET /models`
-- [ ] `frontend/` - Gradio UI (current layout, audience and model selectors, feedback) that
-      calls the backend over HTTP; backend address from `BACKEND_URL`.
-- [ ] Keep `rag_core.py` as the shared library used by the backend and notebooks.
-- [ ] `docker-compose.yml` with two services (`backend`, `frontend`), plus run instructions
-      without Docker.
-- [ ] Separate `requirements` for backend and frontend.
+- [x] `frontend/` - one independent Gradio UI per domain (`grade_ui.py`, `rob2_ui.py`) calling
+      the backend over HTTP (`BACKEND_URL`); `frontend/app.py` co-hosts both on `/grade` and
+      `/rob2` so a single Space serves them (free tier allows two Spaces).
+- [x] Keep `rag_core.py` as the shared library used by the backend and notebooks.
+- [x] Separate `requirements.txt` per service; run instructions (local + Hugging Face Spaces)
+      in `README.md`.
+- [x] Verified locally and deployed: `zuzaj/grade-rob2-backend` + `zuzaj/GRADE`.
+- [ ] Add the `OPENROUTER_API_KEY` secret to the backend Space, then remove the legacy root `app.py`.
 
-**Done when:** backend and frontend start as two processes on different ports and the full
+**Done when:** backend and both frontends run as separate processes/Spaces and the full
 chat + feedback flow works through the API.
 
 ## Phase 4 - Extended evaluation by difficulty (R4)
 
 **Owner:** _TBD_ · Details: [findings/evaluation_audit.md](findings/evaluation_audit.md)
 
-- [ ] Agree on difficulty definitions (easy / medium / hard) and the dataset schema.
-- [ ] GRADE: 20 easy + 20 medium + 20 hard questions from current sources (web pages and PDFs),
-      manually reviewed.
-- [ ] RoB2: 20 easy + 20 medium + 20 hard questions from the sources actually in the RoB2
-      index, manually reviewed.
+- [x] Agree on difficulty definitions (easy / medium / hard) and the dataset schema
+      (approved by the instructor; see `evaluation/datasets/README.md`).
+- [x] GRADE: 1 question per source PDF per level (34 x 3 = 102), generated with
+      `evaluation/generate_grade_questions.py` and manually reviewed.
+- [x] RoB2: 45 questions (15 per level; no fixed 20 required), generated with
+      `evaluation/generate_rob2_questions.py` and manually reviewed.
 - [ ] Out-of-scope set (≈10 per domain) for R3.
-- [ ] Point `automated_evaluation_extended.ipynb`, `llm_judge.ipynb` and
-      `prepare_human_eval.ipynb` at the same datasets.
-- [ ] Report all metrics per domain × difficulty (tables + plots).
+- [x] Point `automated_evaluation_extended.ipynb`, `llm_judge.ipynb` and
+      `prepare_human_eval.ipynb` at the same datasets (reviewed questions only).
+- [x] Notebooks report all metrics per domain × difficulty (tables + plots); still to be run
+      with real model calls.
 - [ ] Re-run after Phases 1–2 and summarise results in `docs/technical_report.md`.
 
-**Done when:** each domain has 60 reviewed questions and results are reported per difficulty
-level.
+**Done when:** GRADE has 102 and RoB2 a balanced set of reviewed questions, and results are
+reported per difficulty level.
 
 ## Dependencies
 
