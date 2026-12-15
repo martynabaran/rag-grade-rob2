@@ -4,7 +4,7 @@ backend/app.py — FastAPI backend for GRADE and RoB2 RAG chatbots.
 Endpoints:
   GET  /health    → {"status": "ok"}
   GET  /models    → {"models": {label: model_id}, "default": label}
-  POST /chat      → {answer, sources, source_statuses}
+  POST /chat      → {answer, sources, source_statuses, source_links}
   POST /feedback  → {"status": "saved"}
 
 Run (from repo root):
@@ -43,6 +43,7 @@ from langchain_community.vectorstores import FAISS
 from rag_core import get_embeddings, rag_answer_with_sources, build_llm
 from sources import (
     GRADE_CACHE_DIR, ROB2_CACHE_DIR, GRADE_SOURCE_STATUS, GRADE_PDF_DIR, ROB2_PDF_DIR,
+    resolve_source,
 )
 
 # ZeroGPU Spaces refuse to start without a @spaces.GPU function; this app is CPU-only.
@@ -178,10 +179,18 @@ class ChatRequest(BaseModel):
     history: list[dict] = []
 
 
+class SourceLink(BaseModel):
+    """A retrieved source with a title and a link to the ORIGINAL publication."""
+    id: str                  # chunk source as stored in the index (PDF file name or URL)
+    title: str
+    url: str | None = None   # None -> frontend falls back to /files/<domain>/<id>
+
+
 class ChatResponse(BaseModel):
     answer: str
     sources: list[str]
     source_statuses: dict[str, str] = {}
+    source_links: list[SourceLink] = []
 
 
 class FeedbackRequest(BaseModel):
@@ -207,7 +216,11 @@ _PDF_NAME = re.compile(r"^[\w.-]+\.pdf$")
 
 @app.get("/files/{domain}/{filename}")
 def source_file(domain: str, filename: str):
-    """Serve a source PDF inline so the browser can preview it."""
+    """Serve a source PDF inline so the browser can preview it.
+
+    Only a fallback: the chat's Sources list links to the original publication
+    (see sources.resolve_source) and uses this endpoint only for unmapped sources.
+    """
     folder = PDF_DIRS.get(domain)
     if folder is None or not _PDF_NAME.match(filename):
         raise HTTPException(status_code=404, detail="Not found")
@@ -254,7 +267,13 @@ def chat(req: ChatRequest):
     )
 
     source_statuses = {src: status_map[src] for src in sources if src in status_map}
-    return ChatResponse(answer=answer, sources=sources, source_statuses=source_statuses)
+    source_links = [SourceLink(**resolve_source(req.domain, src)) for src in sources]
+    return ChatResponse(
+        answer=answer,
+        sources=sources,
+        source_statuses=source_statuses,
+        source_links=source_links,
+    )
 
 
 @app.post("/feedback")

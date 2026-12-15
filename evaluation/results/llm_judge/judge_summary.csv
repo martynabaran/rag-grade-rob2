@@ -1,17 +1,111 @@
-domain,judge_model,difficulty,n,accuracy_mean,completeness_mean,faithfulness_mean
-GRADE,google/gemini-2.5-flash,easy,34,3.1176470588235294,2.676470588235294,3.8823529411764706
-GRADE,google/gemini-2.5-flash,medium,34,3.676470588235294,3.2058823529411766,3.7941176470588234
-GRADE,google/gemini-2.5-flash,hard,34,3.4705882352941178,2.8529411764705883,3.8823529411764706
-GRADE,google/gemini-2.5-flash,all,102,3.4215686274509802,2.911764705882353,3.8529411764705883
-GRADE,deepseek/deepseek-chat-v3-0324,easy,34,3.8529411764705883,3.588235294117647,4.205882352941177
-GRADE,deepseek/deepseek-chat-v3-0324,medium,34,4.235294117647059,3.8529411764705883,4.470588235294118
-GRADE,deepseek/deepseek-chat-v3-0324,hard,34,4.088235294117647,3.411764705882353,4.264705882352941
-GRADE,deepseek/deepseek-chat-v3-0324,all,102,4.0588235294117645,3.6176470588235294,4.313725490196078
-RoB2,google/gemini-2.5-flash,easy,15,4.466666666666667,4.2,4.2
-RoB2,google/gemini-2.5-flash,medium,15,4.6,4.4,4.533333333333333
-RoB2,google/gemini-2.5-flash,hard,15,4.933333333333334,4.533333333333333,4.4
-RoB2,google/gemini-2.5-flash,all,45,4.666666666666667,4.377777777777778,4.377777777777778
-RoB2,deepseek/deepseek-chat-v3-0324,easy,15,4.666666666666667,4.2,4.8
-RoB2,deepseek/deepseek-chat-v3-0324,medium,15,5.0,4.6,4.933333333333334
-RoB2,deepseek/deepseek-chat-v3-0324,hard,15,5.0,4.666666666666667,5.0
-RoB2,deepseek/deepseek-chat-v3-0324,all,45,4.888888888888889,4.488888888888889,4.911111111111111
+dataset,generator_model,judge_model,group,n,accuracy_mean,completeness_mean,faithfulness_mean
+grade_screening,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,A,7,4.285714285714286,3.857142857142857,4.285714285714286
+grade_screening,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,A,7,4.571428571428571,3.4285714285714284,5.0
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,A,7,4.571428571428571,4.285714285714286,4.571428571428571
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,A,7,4.571428571428571,3.5714285714285716,5.0
+grade_screening,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,A,7,4.428571428571429,3.857142857142857,4.428571428571429
+grade_screening,openai/gpt-4.1-nano,google/gemini-3.6-flash,A,7,4.428571428571429,3.4285714285714284,5.0
+grade_screening,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,A,7,4.714285714285714,4.571428571428571,4.714285714285714
+grade_screening,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,A,7,4.857142857142857,4.142857142857143,5.0
+grade_screening,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,A,7,4.857142857142857,4.714285714285714,4.857142857142857
+grade_screening,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,A,7,4.857142857142857,4.571428571428571,5.0
+grade_screening,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,B,5,4.2,3.6,4.4
+grade_screening,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,B,5,4.0,3.4,4.8
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,B,5,4.6,4.8,4.6
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,B,5,4.8,4.6,5.0
+grade_screening,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,B,5,4.6,4.2,4.6
+grade_screening,openai/gpt-4.1-nano,google/gemini-3.6-flash,B,5,4.8,4.4,5.0
+grade_screening,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,B,5,4.8,4.8,4.8
+grade_screening,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,B,5,4.8,4.6,4.8
+grade_screening,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,B,5,4.8,4.6,4.8
+grade_screening,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,B,5,4.8,4.6,5.0
+grade_screening,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,C,5,3.6,3.0,3.6
+grade_screening,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,C,5,3.0,2.4,5.0
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,C,5,4.4,4.6,4.4
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,C,5,3.6,3.6,4.2
+grade_screening,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,C,5,4.2,3.4,4.4
+grade_screening,openai/gpt-4.1-nano,google/gemini-3.6-flash,C,5,3.6,3.0,4.0
+grade_screening,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,C,5,4.0,4.2,4.0
+grade_screening,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,C,5,3.6,3.4,4.2
+grade_screening,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,C,5,4.6,4.4,4.6
+grade_screening,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,C,5,3.4,3.4,4.8
+grade_screening,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,all,17,4.0588235294117645,3.5294117647058822,4.117647058823529
+grade_screening,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,all,17,3.9411764705882355,3.1176470588235294,4.9411764705882355
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,all,17,4.529411764705882,4.529411764705882,4.529411764705882
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,all,17,4.352941176470588,3.8823529411764706,4.764705882352941
+grade_screening,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,all,17,4.411764705882353,3.823529411764706,4.470588235294118
+grade_screening,openai/gpt-4.1-nano,google/gemini-3.6-flash,all,17,4.294117647058823,3.588235294117647,4.705882352941177
+grade_screening,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,all,17,4.529411764705882,4.529411764705882,4.529411764705882
+grade_screening,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,all,17,4.470588235294118,4.0588235294117645,4.705882352941177
+grade_screening,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,all,17,4.764705882352941,4.588235294117647,4.764705882352941
+grade_screening,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,all,17,4.411764705882353,4.235294117647059,4.9411764705882355
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,General (sec. 1-3),8,4.5,4.375,4.5
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,General (sec. 1-3),8,4.25,4.125,4.0
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,General (sec. 1-3),8,5.0,4.875,5.0
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,General (sec. 1-3),8,5.0,4.625,4.25
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,General (sec. 1-3),8,4.375,4.25,4.5
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,General (sec. 1-3),8,3.625,3.25,3.875
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,General (sec. 1-3),8,4.875,4.75,4.875
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,General (sec. 1-3),8,4.875,4.75,4.25
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,General (sec. 1-3),8,4.75,4.625,4.75
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,General (sec. 1-3),8,4.5,4.5,4.375
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,D1 Randomization process,21,4.571428571428571,4.333333333333333,4.571428571428571
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,D1 Randomization process,21,4.285714285714286,4.0476190476190474,4.428571428571429
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,D1 Randomization process,21,4.809523809523809,4.761904761904762,4.904761904761905
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,D1 Randomization process,21,4.619047619047619,4.523809523809524,4.857142857142857
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,D1 Randomization process,21,4.714285714285714,4.190476190476191,4.761904761904762
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,D1 Randomization process,21,4.380952380952381,4.0,4.9523809523809526
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,D1 Randomization process,21,5.0,4.904761904761905,5.0
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,D1 Randomization process,21,5.0,4.857142857142857,5.0
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,D1 Randomization process,21,4.9523809523809526,4.9523809523809526,4.9523809523809526
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,D1 Randomization process,21,5.0,4.9523809523809526,5.0
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,D2 Deviations from intended interventions,8,3.875,3.25,3.875
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,D2 Deviations from intended interventions,8,3.5,3.25,4.125
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,D2 Deviations from intended interventions,8,4.625,4.625,5.0
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,D2 Deviations from intended interventions,8,4.375,4.125,4.75
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,D2 Deviations from intended interventions,8,4.5,4.0,4.625
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,D2 Deviations from intended interventions,8,3.875,3.625,4.25
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,D2 Deviations from intended interventions,8,4.875,4.75,4.875
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,D2 Deviations from intended interventions,8,4.25,4.0,4.75
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,D2 Deviations from intended interventions,8,4.875,4.625,4.875
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,D2 Deviations from intended interventions,8,5.0,4.625,5.0
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,D3 Missing outcome data,13,4.846153846153846,4.538461538461538,4.846153846153846
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,D3 Missing outcome data,13,4.461538461538462,4.153846153846154,4.846153846153846
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,D3 Missing outcome data,13,4.923076923076923,4.846153846153846,4.923076923076923
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,D3 Missing outcome data,13,4.846153846153846,4.846153846153846,4.923076923076923
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,D3 Missing outcome data,13,4.923076923076923,4.769230769230769,4.923076923076923
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,D3 Missing outcome data,13,4.923076923076923,4.6923076923076925,5.0
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,D3 Missing outcome data,13,4.846153846153846,4.923076923076923,4.846153846153846
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,D3 Missing outcome data,13,4.6923076923076925,4.615384615384615,4.846153846153846
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,D3 Missing outcome data,13,4.846153846153846,4.769230769230769,4.923076923076923
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,D3 Missing outcome data,13,4.769230769230769,4.6923076923076925,5.0
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,D4 Measurement of the outcome,7,4.428571428571429,4.142857142857143,4.571428571428571
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,D4 Measurement of the outcome,7,3.7142857142857144,3.142857142857143,4.142857142857143
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,D4 Measurement of the outcome,7,4.857142857142857,4.857142857142857,4.857142857142857
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,D4 Measurement of the outcome,7,3.857142857142857,3.5714285714285716,4.428571428571429
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,D4 Measurement of the outcome,7,4.428571428571429,4.285714285714286,4.428571428571429
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,D4 Measurement of the outcome,7,3.857142857142857,3.142857142857143,4.714285714285714
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,D4 Measurement of the outcome,7,4.571428571428571,4.571428571428571,4.571428571428571
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,D4 Measurement of the outcome,7,3.7142857142857144,3.2857142857142856,4.571428571428571
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,D4 Measurement of the outcome,7,5.0,5.0,5.0
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,D4 Measurement of the outcome,7,4.285714285714286,3.857142857142857,4.571428571428571
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,D5 Selection of the reported result,8,4.5,3.875,4.625
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,D5 Selection of the reported result,8,3.875,3.5,3.875
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,D5 Selection of the reported result,8,4.75,4.625,4.875
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,D5 Selection of the reported result,8,4.125,3.75,4.875
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,D5 Selection of the reported result,8,4.625,4.25,4.75
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,D5 Selection of the reported result,8,4.0,3.5,4.625
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,D5 Selection of the reported result,8,4.75,4.625,4.75
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,D5 Selection of the reported result,8,4.5,4.125,4.5
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,D5 Selection of the reported result,8,5.0,4.625,5.0
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,D5 Selection of the reported result,8,4.75,4.5,4.75
+rob2_expert,meta-llama/llama-3.1-8b-instruct,deepseek/deepseek-chat-v3-0324,all,65,4.507692307692308,4.1692307692307695,4.538461538461538
+rob2_expert,meta-llama/llama-3.1-8b-instruct,google/gemini-3.6-flash,all,65,4.107692307692307,3.8153846153846156,4.323076923076923
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,deepseek/deepseek-chat-v3-0324,all,65,4.8307692307692305,4.769230769230769,4.923076923076923
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,google/gemini-3.6-flash,all,65,4.538461538461538,4.3538461538461535,4.7384615384615385
+rob2_expert,openai/gpt-4.1-nano,deepseek/deepseek-chat-v3-0324,all,65,4.6461538461538465,4.3076923076923075,4.707692307692308
+rob2_expert,openai/gpt-4.1-nano,google/gemini-3.6-flash,all,65,4.230769230769231,3.8461538461538463,4.676923076923077
+rob2_expert,qwen/qwen-2.5-72b-instruct,deepseek/deepseek-chat-v3-0324,all,65,4.861538461538461,4.8,4.861538461538461
+rob2_expert,qwen/qwen-2.5-72b-instruct,google/gemini-3.6-flash,all,65,4.630769230769231,4.430769230769231,4.7384615384615385
+rob2_expert,qwen/qwen3-235b-a22b-2507,deepseek/deepseek-chat-v3-0324,all,65,4.907692307692308,4.8,4.923076923076923
+rob2_expert,qwen/qwen3-235b-a22b-2507,google/gemini-3.6-flash,all,65,4.7846153846153845,4.630769230769231,4.846153846153846
