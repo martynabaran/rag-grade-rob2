@@ -95,3 +95,9 @@ def test_classifier_defaults_to_question():
     assert classify("q", [], FakeLLM("do_rob")) == "do_rob"
     assert classify("q", [], FakeLLM("no idea")) == "question"
     assert classify("q", [], FakeLLM()) == "question"  # the LLM call raises
+
+
+def test_rob_abbreviation_is_spelled_out_for_search():
+    for name in ("RoB 2", "RoB2", "rob-2", "RoB 2.0", "RoB"):
+        assert rag_core.expand_abbreviations(f"domains of {name}?") == "domains of risk of bias?"
+    assert rag_core.expand_abbreviations("how robust is it?") == "how robust is it?"

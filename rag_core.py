@@ -638,6 +638,16 @@ def _doc_class(doc: Document) -> str:
     return source_class(doc.metadata.get("source", ""), doc.metadata.get("status"))
 
 
+# The embedding model does not know the abbreviation, so "What are the domains of RoB 2?" looked
+# unrelated to the guidance and was refused as out of scope.
+_ROB_ABBREVIATION = re.compile(r"\brob(?:\s?-?\s?2(?:\.0)?)?\b", re.IGNORECASE)
+
+
+def expand_abbreviations(query: str) -> str:
+    """Spell out abbreviations in a search query (the LLM still sees the original question)."""
+    return _ROB_ABBREVIATION.sub("risk of bias", query)
+
+
 def retrieve_tiers(
     query: str, index: FAISS, k: int = 5
 ) -> tuple[list[tuple[Document, float]], list[tuple[Document, float]]]:
@@ -707,7 +717,7 @@ def rag_answer_with_sources(
     else:
         retrieval_query = query
 
-    primary, partial = retrieve_tiers(retrieval_query, index, k=k)
+    primary, partial = retrieve_tiers(expand_abbreviations(retrieval_query), index, k=k)
     tiers = [
         (results, other, is_fallback)
         for results, other, is_fallback in ((primary, partial, False), (partial, primary, True))
