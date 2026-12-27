@@ -117,7 +117,7 @@ A radio button selector at the top of each tab lets the user identify their back
 | Audience | Prompt instruction |
 |---|---|
 | 🩺 Expert | Use full technical terminology; skip basic explanations |
-| 📋 Stakeholder | Explain technical terms briefly; focus on practical implications |
+| 📋 Interest holder | Explain technical terms briefly; focus on practical implications |
 | 👤 Layperson | Plain language; define all jargon; use everyday analogies |
 
 The selection can be changed mid-conversation and takes effect on the next message without resetting history.

@@ -53,6 +53,7 @@ ALL_GENERATOR_MODELS: list[ModelSpec] = [
               note="thinking model: hidden reasoning tokens are billed as output"),
     ModelSpec("anthropic/claude-haiku-4.5", "anthropic", "small", "", "proprietary"),
     # --- medium ---
+    ModelSpec("openai/gpt-oss-20b", "openai", "medium", "21B MoE (3.6B active)", "open", reasoning=True),
     ModelSpec("google/gemma-3-27b-it", "gemma", "medium", "27B", "open"),
     ModelSpec("mistralai/mistral-small-3.2-24b-instruct", "mistral", "medium", "24B", "open"),
     ModelSpec("qwen/qwen3-30b-a3b", "qwen", "medium", "30B MoE (3B active)", "open", reasoning=True),
@@ -64,6 +65,7 @@ ALL_GENERATOR_MODELS: list[ModelSpec] = [
     ModelSpec("openai/gpt-4.1-mini", "openai", "medium", "", "proprietary"),
     ModelSpec("google/gemini-2.5-flash", "gemini", "medium", "", "proprietary", note="current production model"),
     # --- large ---
+    ModelSpec("openai/gpt-oss-120b", "openai", "large", "117B MoE (5.1B active)", "open", reasoning=True),
     ModelSpec("deepseek/deepseek-chat-v3-0324", "deepseek", "large", "671B MoE (37B active)", "open"),
     ModelSpec("qwen/qwen3-235b-a22b-2507", "qwen", "large", "235B MoE (22B active)", "open"),
     ModelSpec("deepseek/deepseek-r1-0528", "deepseek", "large", "671B MoE (37B active)", "open", reasoning=True),

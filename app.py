@@ -8,7 +8,7 @@ Then open http://127.0.0.1:7860 in your browser.
 Features:
   - Per-user session isolation (gr.State, one UUID per browser tab)
   - Multi-turn conversation context (history passed to retrieval + LLM)
-  - Audience selector (radio buttons): Expert / Stakeholder / Layperson
+  - Audience selector (radio buttons): Expert / Interest holder / Layperson
   - Model selector (radio buttons): 5 models via OpenRouter
   - Source links embedded in every in-scope reply (none for out-of-scope questions);
     partially up-to-date GRADE sources are flagged
@@ -30,7 +30,7 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 from dotenv import load_dotenv
 
 load_dotenv()
-os.environ.setdefault("MODEL_NAME", "google/gemini-2.5-flash")
+os.environ.setdefault("MODEL_NAME", "openai/gpt-oss-120b")
 
 import gradio as gr
 from langchain_community.vectorstores import FAISS
@@ -45,13 +45,13 @@ from sources import (
 # ---------------------------------------------------------------------------
 
 MODELS: dict[str, str] = {
-    "⚡ Gemini 2.5 Flash": "google/gemini-2.5-flash",
     "🦙 Llama 3.1 8B": "meta-llama/llama-3.1-8b-instruct",
     "🌬️ Mistral Nemo": "mistralai/mistral-nemo",
-    "🔷 Qwen 2.5 7B": "qwen/qwen-2.5-7b-instruct",
+    "🔷 Qwen3 235B": "qwen/qwen3-235b-a22b-2507",
+    "🧠 GPT-OSS 120B": "openai/gpt-oss-120b",
 }
 MODEL_LABELS = list(MODELS.keys())
-MODEL_DEFAULT = "⚡ Gemini 2.5 Flash"
+MODEL_DEFAULT = "🧠 GPT-OSS 120B"
 
 # Cache so we don't recreate the same LLM object on every request
 _llm_cache: dict[str, object] = {}
@@ -73,7 +73,7 @@ get_llm(MODEL_DEFAULT)
 
 AUDIENCE_LABELS = [
     "🩺 Expert (clinician / researcher)",
-    "📋 Stakeholder (policy / guideline)",
+    "📋 Interest holder (policy / guideline)",
     "👤 Layperson",
 ]
 AUDIENCE_DEFAULT = "🩺 Expert (clinician / researcher)"
@@ -85,7 +85,7 @@ AUDIENCE_SUFFIXES = {
         "(e.g. PICO, heterogeneity, I², relative risk, confidence interval). "
         "Be concise and precise. Skip introductory explanations of basic concepts."
     ),
-    "📋 Stakeholder (policy / guideline)": (
+    "📋 Interest holder (policy / guideline)": (
         "\n\nAUDIENCE: You are speaking with a policy maker, guideline developer, or healthcare "
         "manager. They understand healthcare but may not know detailed methodology. "
         "Explain technical concepts briefly when first introduced, then focus on practical "
@@ -268,6 +268,7 @@ def build_chat_tab(
             message, index, llm,
             system_prompt=system_prompt,
             history=history,          # ← conversation context
+            domain=domain,
         )
         full_answer = answer + _format_sources(sources, status_map or {}, domain)
         new_history = history + [

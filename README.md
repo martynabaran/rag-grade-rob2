@@ -49,13 +49,29 @@ The "Sources" list under each answer links to the **original publications** (art
 
 Only sources without an entry in that mapping fall back to the PDF served by the backend at `/files/<domain>/<name>.pdf` (built from `BACKEND_URL`; override with `FILES_BASE_URL` if the browser must use a different address).
 
+### How an answer is built
+
+1. **Redirect.** A request to *perform* an assessment is answered with a link and no sources:
+   risk of bias to [Robster](https://robster.app/), certainty of evidence to
+   [GRADEai](https://gradeai.med.up.pt/about/) (`intent.py`). Questions about the methodology are
+   answered as usual.
+2. **Primary sources first.** The GRADE Book and current documents are searched, with a small
+   ranking bonus for the GRADE Book (`sources.CLASS_BONUS`).
+3. **Fallback.** Partially up-to-date articles are used only if the primary sources do not answer;
+   the answer then starts with a notice saying so.
+4. **Contradictions.** A second model compares the passages of both tiers; a disagreement is shown
+   under the answer with both quotes (`conflicts.py`).
+
+The redirect and contradiction checks use their own models (`CLASSIFIER_MODEL`, `CONFLICT_MODEL`
+environment variables), so each question costs up to two extra LLM calls.
+
 ### Hugging Face Spaces
 
 Two Spaces (the free tier allows two):
 
 | Space | Contents | Settings |
 |-------|----------|----------|
-| `zuzaj/grade-rob2-backend` | `backend/app.py`, `backend/requirements.txt`, `rag_core.py`, `sources.py`, `.faiss_cache/`, `data/grade_pdfs/`, `data/rob2_pdfs/` (all in the Space root) | secret `OPENROUTER_API_KEY` |
+| `zuzaj/grade-rob2-backend` | `backend/app.py`, `backend/requirements.txt`, `rag_core.py`, `sources.py`, `conflicts.py`, `intent.py`, `.faiss_cache/`, `data/grade_pdfs/`, `data/rob2_pdfs/` (all in the Space root) | secret `OPENROUTER_API_KEY` |
 | `zuzaj/GRADE` | `frontend/app.py`, `frontend/grade_ui.py`, `frontend/rob2_ui.py`, `frontend/requirements.txt` | variable `BACKEND_URL=https://zuzaj-grade-rob2-backend.hf.space` |
 
 Deploy with `hf upload <space> <folder> . --repo-type space` (handles the larger files).
@@ -102,6 +118,11 @@ The feedback chats are consolidated in `evaluation/datasets/grade_feedback_conve
 
 Model ids are OpenRouter ids; check them against https://openrouter.ai/models before a long run (a model that errors is skipped). Smoke test first: `python evaluation/check_models.py`, then `python evaluation/generate_answers.py --datasets grade_screening --n-per-group 2 --models google/gemini-3.1-flash-lite`.
 
+`python evaluation/benchmark_price_accuracy.py` compares models on accuracy, cost and latency
+through the production pipeline (results in `evaluation/results/benchmark/`).
+`python -m pytest tests` checks source priority, fallback, conflict validation and redirects
+without network access.
+
 `run_screening_eval.py` runs the GRADE chatbot on the screening questions.
 `tune_relevance_threshold.py` checks the out-of-scope relevance threshold (no LLM calls).
 
@@ -115,6 +136,9 @@ app.py                         Legacy single-process Gradio app
 backend/                       FastAPI backend (chat, feedback, models, health)
 frontend/                      Gradio UIs per domain (grade_ui.py, rob2_ui.py) + combined host app.py
 rag_core.py                    Shared RAG pipeline (scrape/parse, chunk, index, answer)
+conflicts.py                   Contradiction check between sources
+intent.py                      Redirect of assessment requests to the dedicated tools
+tests/                         Offline tests of the answer pipeline
 sources.py                     Source URLs/PDF folders and GRADE source status
 grade_rag.ipynb / grade_rag.py GRADE chatbot (notebook + importable script)
 rob2_rag.ipynb / rob2_rag.py   RoB2 chatbot (notebook + importable script)

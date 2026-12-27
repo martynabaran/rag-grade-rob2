@@ -23,6 +23,9 @@ from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_openai import ChatOpenAI
 
+from conflicts import CONFLICT_MARKER, find_conflicts, format_conflicts
+from sources import CLASS_BONUS, CLASS_LABELS, CLASS_PARTIAL, resolve_source, source_class
+
 # ---------------------------------------------------------------------------
 # Embeddings (shared, loaded once)
 # ---------------------------------------------------------------------------
@@ -543,6 +546,18 @@ OUT_OF_SCOPE_ANSWER = (
 # evaluation question exceeds it in either domain.
 MAX_RELEVANCE_DISTANCE = 1.35
 
+PRIORITY_INSTRUCTION = (
+    "\n\nEvery context passage is labelled with its source. The GRADE Book is the most up-to-date "
+    "source: where passages disagree, follow it (then current documents) and say that the "
+    "sources disagree. Do not copy the bracketed labels into your answer."
+)
+FALLBACK_NOTICE = (
+    "ℹ️ *The GRADE Book and current articles do not cover this. The answer below relies on "
+    "articles marked partially up-to-date.*"
+)
+CHECK_EXTRA_PASSAGES = 3      # passages of the other tier shown to the conflict checker
+CHECK_PASSAGE_CHARS = 4000
+
 
 def rag_answer(
     query: str,
@@ -607,16 +622,41 @@ def _build_history_block(history: list[dict], max_turns: int = 6) -> str:
     for msg in recent:
         role = "User" if msg["role"] == "user" else "Assistant"
         content = _extract_content_str(msg["content"])
-        # Strip appended sources block so the LLM sees only the answer text
-        marker = "\n\n---\n📚 **Sources:**"
-        cut = content.find(marker)
-        if cut != -1:
-            content = content[:cut]
+        # Strip appended warning / sources blocks so the LLM sees only the answer text
+        for marker in (CONFLICT_MARKER, "\n\n---\n📚 **Sources:**"):
+            cut = content.find(marker)
+            if cut != -1:
+                content = content[:cut]
         # Truncate very long turns to keep prompt size reasonable
         if len(content) > 600:
             content = content[:600] + "…"
         lines.append(f"{role}: {content}")
     return "\n".join(lines)
+
+
+def _doc_class(doc: Document) -> str:
+    return source_class(doc.metadata.get("source", ""), doc.metadata.get("status"))
+
+
+def retrieve_tiers(
+    query: str, index: FAISS, k: int = 5
+) -> tuple[list[tuple[Document, float]], list[tuple[Document, float]]]:
+    """Top-k (document, distance) of the primary sources and of the partially up-to-date ones.
+
+    Both lists are ranked by distance minus the class bonus (see sources.CLASS_BONUS); the
+    returned distance is the raw one, used for the relevance threshold.
+    """
+    results = index.similarity_search_with_score(query, k=index.index.ntotal)
+    results.sort(key=lambda r: r[1] - CLASS_BONUS[_doc_class(r[0])])
+    primary = [r for r in results if _doc_class(r[0]) != CLASS_PARTIAL]
+    partial = [r for r in results if _doc_class(r[0]) == CLASS_PARTIAL]
+    return primary[:k], partial[:k]
+
+
+def _relevant(results: list, max_distance: float | None) -> bool:
+    if not results:
+        return False
+    return max_distance is None or min(score for _, score in results) <= max_distance
 
 
 def rag_answer_with_sources(
@@ -627,20 +667,28 @@ def rag_answer_with_sources(
     system_prompt: str = SYSTEM_PROMPT,
     history: list[dict] | None = None,
     max_distance: float | None = MAX_RELEVANCE_DISTANCE,
+    domain: str = "GRADE",
+    conflict_llm: ChatOpenAI | None = None,
 ) -> tuple[str, list[str], list[str]]:
     """
     Retrieve top-k chunks for `query`, generate an answer, and return sources.
 
+    Primary sources (GRADE Book, current documents) are tried first. Partially up-to-date
+    articles are used only if the primary ones are not relevant or the LLM finds no answer in
+    them; such an answer starts with FALLBACK_NOTICE.
+
     Out-of-scope questions return no sources:
-      - if even the closest chunk is further than `max_distance`, the LLM is not
-        called and a fixed refusal is returned with no contexts;
-      - if the LLM replies with NO_ANSWER_MARKER, the marker is stripped.
+      - if no chunk of either tier is within `max_distance`, the LLM is not called and a fixed
+        refusal is returned with no contexts;
+      - if the LLM replies with NO_ANSWER_MARKER for every tier tried, the marker is stripped.
 
     Args:
         history: optional Gradio-format message list for multi-turn context.
                  When provided, recent user turns enrich the FAISS query and
                  the conversation history is included in the LLM prompt.
         max_distance: relevance threshold; None disables it.
+        domain: "GRADE" or "RoB2", used for the source titles.
+        conflict_llm: if given, contradictions between sources are flagged under the answer.
 
     Returns:
         answer   — the LLM-generated answer string
@@ -659,33 +707,63 @@ def rag_answer_with_sources(
     else:
         retrieval_query = query
 
-    results = index.similarity_search_with_score(retrieval_query, k=k)
-    if not results or (
-        max_distance is not None and min(score for _, score in results) > max_distance
-    ):
+    primary, partial = retrieve_tiers(retrieval_query, index, k=k)
+    tiers = [
+        (results, other, is_fallback)
+        for results, other, is_fallback in ((primary, partial, False), (partial, primary, True))
+        if _relevant(results, max_distance)
+    ]
+    if not tiers:
         return OUT_OF_SCOPE_ANSWER, [], []
 
-    docs = [doc for doc, _ in results]
-    contexts = [doc.page_content for doc in docs]
-    sources = [
-        s for s in dict.fromkeys(
-            doc.metadata.get("source", "") for doc in docs
-        )
-        if s
-    ]
-
-    context_block = "\n\n---\n\n".join(contexts)
     history_block = _build_history_block(history or [])
 
-    prompt = f"{system_prompt}{NO_ANSWER_INSTRUCTION}\n\n"
-    if history_block:
-        prompt += f"{history_block}\n\n"
-    prompt += f"Context:\n{context_block}\n\nQuestion: {query}\n\nAnswer:"
+    def title(doc: Document) -> str:
+        return resolve_source(domain, doc.metadata.get("source", ""))["title"]
 
-    response = llm.invoke(prompt)
-    answer = _extract_content_str(getattr(response, "content", response))
-    if NO_ANSWER_MARKER in answer:
+    for results, other, is_fallback in tiers:
+        docs = [doc for doc, _ in results]
+        contexts = [doc.page_content for doc in docs]
+        context_block = "\n\n---\n\n".join(
+            f"[{title(d)} - {CLASS_LABELS[_doc_class(d)]}]\n{d.page_content}" for d in docs
+        )
+        prompt = f"{system_prompt}{PRIORITY_INSTRUCTION}{NO_ANSWER_INSTRUCTION}\n\n"
+        if history_block:
+            prompt += f"{history_block}\n\n"
+        prompt += f"Context:\n{context_block}\n\nQuestion: {query}\n\nAnswer:"
+
+        response = llm.invoke(prompt)
+        answer = _extract_content_str(getattr(response, "content", response))
+        if NO_ANSWER_MARKER not in answer:
+            break
+    else:
         return answer.replace(NO_ANSWER_MARKER, "").strip(), contexts, []
+
+    sources = [s for s in dict.fromkeys(d.metadata.get("source", "") for d in docs) if s]
+    if is_fallback:
+        answer = f"{FALLBACK_NOTICE}\n\n{answer}"
+
+    if conflict_llm is not None:
+        extra = [
+            doc for doc, score in other[:CHECK_EXTRA_PASSAGES]
+            if max_distance is None or score <= max_distance
+        ]
+        passages = [
+            {
+                "source": d.metadata.get("source", ""),
+                "title": title(d),
+                "text": d.page_content[:CHECK_PASSAGE_CHARS],
+            }
+            for d in docs + extra
+        ]
+        found = find_conflicts(query, passages, conflict_llm)
+        answer += format_conflicts(found)
+        # A source quoted in a warning must appear in the Sources list too.
+        for conflict in found:
+            for side in ("a", "b"):
+                if conflict[side]["source"] not in sources:
+                    sources.append(conflict[side]["source"])
+
     return answer, contexts, sources
 
 
@@ -705,9 +783,15 @@ def build_llm(
 
     Pass `model_name` directly to override the MODEL_NAME env var.
     """
+    model = model_name or os.getenv(model_env_var)
+    params: dict = {}
+    if model and model.startswith("openai/gpt-oss"):
+        # Reasoning model: low effort keeps latency and billed reasoning tokens small.
+        params["extra_body"] = {"reasoning": {"effort": "low"}}
     return ChatOpenAI(
         base_url=base_url,
         api_key=os.getenv(api_key_env_var),
-        model=model_name or os.getenv(model_env_var),
+        model=model,
         temperature=temperature,
+        **params,
     )

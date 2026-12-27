@@ -10,9 +10,11 @@ Or together with the other UI: python frontend/app.py
 """
 
 import os
+import time
 import uuid
 
 import gradio as gr
+
 import requests
 from dotenv import load_dotenv
 
@@ -36,12 +38,12 @@ try:
     MODEL_DEFAULT = _meta["default"]
 except Exception as exc:
     print(f"WARNING: could not reach backend at {BACKEND_URL}: {exc}")
-    MODEL_LABELS = ["⚡ Gemini 2.5 Flash", "🦙 Llama 3.1 8B", "🌬️ Mistral Nemo", "🔷 Qwen 2.5 7B"]
-    MODEL_DEFAULT = "⚡ Gemini 2.5 Flash"
+    MODEL_LABELS = ["🦙 Llama 3.1 8B", "🌬️ Mistral Nemo", "🔷 Qwen3 235B", "🧠 GPT-OSS 120B"]
+    MODEL_DEFAULT = "🧠 GPT-OSS 120B"
 
 AUDIENCE_LABELS = [
     "🩺 Expert (clinician / researcher)",
-    "📋 Stakeholder (policy / guideline)",
+    "📋 Interest holder (policy / guideline)",
     "👤 Layperson",
 ]
 AUDIENCE_DEFAULT = "🩺 Expert (clinician / researcher)"
@@ -92,6 +94,21 @@ def _format_sources(
     return "\n".join(lines)
 
 
+def _ensure_backend_awake(max_wait: int = 180) -> bool:
+    """Free Spaces sleep when idle; poll /health until the backend answers (wakes it)."""
+    deadline = time.time() + max_wait
+    while True:
+        try:
+            r = requests.get(f"{BACKEND_URL}/health", timeout=10)
+            if r.ok and r.json().get("status") == "ok":
+                return True
+        except Exception:
+            pass
+        if time.time() >= deadline:
+            return False
+        time.sleep(5)
+
+
 def _call_chat(
     question: str,
     audience: str,
@@ -105,7 +122,9 @@ def _call_chat(
         "model": model,
         "history": history,
     }
-    resp = requests.post(f"{BACKEND_URL}/chat", json=payload, timeout=60)
+    if not _ensure_backend_awake():
+        raise RuntimeError("the backend is still waking up, please try again in a minute")
+    resp = requests.post(f"{BACKEND_URL}/chat", json=payload, timeout=120)
     resp.raise_for_status()
     data = resp.json()
     return (
@@ -235,6 +254,9 @@ with gr.Blocks(title="GRADE Methodology Assistant", theme=gr.themes.Soft()) as d
             "model": model_label,
         }
         return new_history, "", new_qa
+
+    # Wake a sleeping backend as soon as the page opens.
+    demo.load(lambda: _ensure_backend_awake(), None, None)
 
     for _trigger in (send_btn.click, msg_box.submit):
         _trigger(

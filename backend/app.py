@@ -31,7 +31,7 @@ if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
 
 load_dotenv()
-os.environ.setdefault("MODEL_NAME", "google/gemini-2.5-flash")
+os.environ.setdefault("MODEL_NAME", "openai/gpt-oss-120b")
 
 import re
 
@@ -40,7 +40,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from langchain_community.vectorstores import FAISS
 
-from rag_core import get_embeddings, rag_answer_with_sources, build_llm
+from rag_core import _extract_content_str, get_embeddings, rag_answer_with_sources, build_llm
+from intent import CLASSIFIER_MODEL, REDIRECTS, classify
+from conflicts import CONFLICT_MODEL
 from sources import (
     GRADE_CACHE_DIR, ROB2_CACHE_DIR, GRADE_SOURCE_STATUS, GRADE_PDF_DIR, ROB2_PDF_DIR,
     resolve_source,
@@ -61,20 +63,24 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 MODELS: dict[str, str] = {
-    "⚡ Gemini 2.5 Flash": "google/gemini-2.5-flash",
     "🦙 Llama 3.1 8B": "meta-llama/llama-3.1-8b-instruct",
     "🌬️ Mistral Nemo": "mistralai/mistral-nemo",
-    "🔷 Qwen 2.5 7B": "qwen/qwen-2.5-7b-instruct",
+    "🔷 Qwen3 235B": "qwen/qwen3-235b-a22b-2507",
+    "🧠 GPT-OSS 120B": "openai/gpt-oss-120b",
 }
-MODEL_DEFAULT = "⚡ Gemini 2.5 Flash"
+MODEL_DEFAULT = "🧠 GPT-OSS 120B"
 
 _llm_cache: dict[str, object] = {}
 
 
+def _build_cached(model_id: str):
+    if model_id not in _llm_cache:
+        _llm_cache[model_id] = build_llm(model_name=model_id)
+    return _llm_cache[model_id]
+
+
 def _get_llm(label: str):
-    if label not in _llm_cache:
-        _llm_cache[label] = build_llm(model_name=MODELS[label])
-    return _llm_cache[label]
+    return _build_cached(MODELS[label])
 
 
 # ---------------------------------------------------------------------------
@@ -88,7 +94,7 @@ AUDIENCE_SUFFIXES = {
         "(e.g. PICO, heterogeneity, I², relative risk, confidence interval). "
         "Be concise and precise. Skip introductory explanations of basic concepts."
     ),
-    "📋 Stakeholder (policy / guideline)": (
+    "📋 Interest holder (policy / guideline)": (
         "\n\nAUDIENCE: You are speaking with a policy maker, guideline developer, or healthcare "
         "manager. They understand healthcare but may not know detailed methodology. "
         "Explain technical concepts briefly when first introduced, then focus on practical "
@@ -253,6 +259,12 @@ def chat(req: ChatRequest):
             detail=f"Unknown model '{req.model}'.",
         )
 
+    # Requests to perform an assessment go to the dedicated tool, without sources.
+    previous = [_extract_content_str(m.get("content", "")) for m in req.history if m.get("role") == "user"]
+    intent = classify(req.question, previous, _build_cached(CLASSIFIER_MODEL))
+    if intent in REDIRECTS:
+        return ChatResponse(answer=REDIRECTS[intent], sources=[])
+
     index = INDICES[req.domain]
     llm = _get_llm(req.model)
     system_prompt = _build_system_prompt(req.domain, req.audience)
@@ -264,6 +276,8 @@ def chat(req: ChatRequest):
         llm,
         system_prompt=system_prompt,
         history=req.history,
+        domain=req.domain,
+        conflict_llm=_build_cached(CONFLICT_MODEL),
     )
 
     source_statuses = {src: status_map[src] for src in sources if src in status_map}

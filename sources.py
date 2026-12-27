@@ -54,6 +54,32 @@ GRADE_SOURCE_STATUS = {
 }
 
 # ---------------------------------------------------------------------------
+# Source priority
+# ---------------------------------------------------------------------------
+# Answers are built from the primary sources (GRADE Book and current articles / documents).
+# Partially up-to-date articles are used only when the primary sources do not answer.
+CLASS_BOOK = "book"
+CLASS_CURRENT = "current"
+CLASS_PARTIAL = "partial"
+
+CLASS_LABELS = {
+    CLASS_BOOK: "GRADE Book, the most up-to-date source",
+    CLASS_CURRENT: "current document",
+    CLASS_PARTIAL: "partially up-to-date article",
+}
+# Subtracted from the retrieval distance (lower is better) when ranking passages, so that a
+# GRADE Book passage wins over an article passage of similar relevance.
+CLASS_BONUS = {CLASS_BOOK: 0.05, CLASS_CURRENT: 0.0, CLASS_PARTIAL: 0.0}
+
+
+def source_class(source: str, status: str | None = None) -> str:
+    """Priority class of a chunk from its source (file name or URL) and status metadata."""
+    if status == STATUS_PARTIAL:
+        return CLASS_PARTIAL
+    return CLASS_BOOK if source.startswith(GRADE_BOOK_URL) else CLASS_CURRENT
+
+
+# ---------------------------------------------------------------------------
 # RoB2
 # ---------------------------------------------------------------------------
 

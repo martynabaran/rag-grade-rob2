@@ -1,0 +1,8 @@
+model,score_grade,score_rob2,score_all,usd_per_1000_questions,median_seconds,p90_seconds,answered,failed
+qwen/qwen3-235b-a22b-2507,4.598,4.792,4.752,0.348,9.74,18.026,82,0.0
+openai/gpt-oss-120b,4.667,4.659,4.661,0.256,2.175,4.089,82,0.0
+mistralai/mistral-small-3.2-24b-instruct,4.657,4.562,4.581,0.222,8.35,14.5,82,0.0
+openai/gpt-oss-20b,4.353,4.0,4.074,0.316,0.73,1.47,81,1.0
+meta-llama/llama-3.1-8b-instruct,3.931,4.082,4.051,0.104,0.475,0.797,82,0.0
+openai/gpt-4.1-nano,4.02,3.679,3.75,0.237,1.08,2.305,82,0.0
+mistralai/mistral-nemo,3.49,2.554,2.748,0.065,2.085,4.353,82,0.0
