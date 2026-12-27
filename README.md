@@ -45,9 +45,9 @@ BACKEND_URL=http://localhost:8010 GRADIO_SERVER_PORT=7861 python frontend/rob2_u
 Install per service: `pip install -r backend/requirements.txt` (backend) or
 `pip install -r frontend/requirements.txt` (frontend).
 
-The backend serves the source PDFs at `/files/<domain>/<name>.pdf`, so the "Sources" list in
-the UI links to a preview of each PDF. The links are built from `BACKEND_URL` (override with
-`FILES_BASE_URL` if the browser must use a different address).
+The "Sources" list under each answer links to the **original publications** (article title + DOI link, or the riskofbias.info page for the RoB 2 documents; GRADE Book pages link to their own URL). The mapping from the indexed PDF file name (e.g. `9.pdf`) to title and DOI lives in `sources.py` (`GRADE_ARTICLES`, `ROB2_DOCUMENTS`, `resolve_source()`); add a row there when you add a PDF. The backend returns it as `source_links` in the `/chat` response.
+
+Only sources without an entry in that mapping fall back to the PDF served by the backend at `/files/<domain>/<name>.pdf` (built from `BACKEND_URL`; override with `FILES_BASE_URL` if the browser must use a different address).
 
 ### Hugging Face Spaces
 
@@ -82,9 +82,25 @@ Run from the repository root, in this order:
 1. `grade_rag.ipynb` — builds/loads the GRADE index, defines `ask_grade()` / `get_grade_contexts()`
 2. `rob2_rag.ipynb` — builds/loads the RoB2 index, defines `ask_rob2()` / `get_rob2_contexts()`
 3. `generate_rob2_dataset.ipynb` — generates RoB2 Q&A pairs (run once)
-4. `automated_evaluation_extended.ipynb` — RAGAS, ROUGE, BLEU, semantic similarity, G-Eval
-5. `llm_judge.ipynb` — two-judge LLM evaluation with Cohen's Kappa
-6. `prepare_human_eval.ipynb` — pre-filled CSVs for human annotation
+4. `python evaluation/datasets/build_eval_datasets.py ...` — (once) builds the evaluation datasets below from the experts' files (see its docstring for the arguments)
+5. `python evaluation/generate_answers.py` — answers every question with **many generator models** (full registry of 23 models, 9 families, open + proprietary, small/medium/large, in `evaluation/models.py`; the default budget run uses the 6 models of `DEFAULT_GENERATOR_IDS`, any other model is picked by its OpenRouter id in `EVAL_GEN_MODELS`) and caches answers + retrieved contexts in `evaluation/results/answers/<dataset>/`. Resumable; `--datasets`, `--models <ids>` (or a tier / family / `open` / `proprietary`), `--n-per-group` for a smoke test.
+6. `automated_evaluation_extended.ipynb` — RAGAS, ROUGE, BLEU, semantic similarity, G-Eval for every model and dataset with reference answers, plus a cross-model comparison (`evaluation/results/model_comparison.csv`)
+7. `llm_judge.ipynb` — LLM-as-a-judge with **two large judges** (Claude Sonnet 4.5 and GPT-4.1 by default, both larger than DeepSeek-V3; `EVAL_JUDGE_MODELS` to change): pairwise Cohen's kappa + Fleiss' kappa, consensus ranking that excludes same-family judges, self-preference check; reference-free rubric for the feedback conversations
+8. `prepare_human_eval.ipynb` — pre-filled CSVs for human annotation
+
+**Evaluation datasets** (`evaluation/datasets/`, registry in `evaluation/common.py`, select with `EVAL_DATASETS`):
+
+| Dataset | Content | Used for |
+|---|---|---|
+| `grade_screening` | 17 expert screening questions, levels A (conceptual) / B (applied, rule in the book) / C (applied, no rule) | stage 1: GRADE Book, all models |
+| `rob2_expert` | all 65 RoB 2 expert questions, grouped by RoB 2 domain (guidance sections 4-8) + general | stage 1: RoB2, all models |
+| `grade_testset_sample` / `grade_testset_full` | "02. Test questions": 117 curated / 979 questions (expert, user, AI-derived), minus the 17 screening questions | stage 2: GRADE |
+| `grade_feedback` | 142 user turns of 50 GRADE-meeting chats; answered with the conversation history; no reference answers (thumbs only) | reference-free judging |
+| `grade_generated`, `rob2_generated` | earlier LLM-generated questions (legacy) | reproducing old results |
+
+The feedback chats are consolidated in `evaluation/datasets/grade_feedback_conversations.xlsx` (sheets: README, conversations, turns, messages, feedback_events).
+
+Model ids are OpenRouter ids; check them against https://openrouter.ai/models before a long run (a model that errors is skipped). Smoke test first: `python evaluation/check_models.py`, then `python evaluation/generate_answers.py --datasets grade_screening --n-per-group 2 --models google/gemini-3.1-flash-lite`.
 
 `run_screening_eval.py` runs the GRADE chatbot on the screening questions.
 `tune_relevance_threshold.py` checks the out-of-scope relevance threshold (no LLM calls).
@@ -113,8 +129,12 @@ data/
   parsed_grade/, parsed_rob2/  Per-PDF parse cache (JSON)
 .faiss_cache/grade, rob2/      FAISS indices
 evaluation/
+  models.py                    Registry of generator and judge models (vendor family, size tier)
+  common.py                    Shared helpers (domains, datasets, answer cache)
+  generate_answers.py          Multi-model answer generation (cached, resumable)
+  judge.py                     Multi-judge LLM-as-a-judge logic (agreement, consensus, self-preference)
   datasets/                    Evaluation questions and reference answers
-  results/                     Metric CSVs (grade, rob2, grade_initial, screening, llm_judge)
+  results/                     Metric CSVs (answers, grade_extended, rob2_extended, model_comparison, llm_judge, ...)
   human_eval/                  Annotation guide and annotation CSVs
 docs/                          Requirements, plan, findings, technical report
 legacy/                        Earlier agentic pipeline evaluated on ML papers (not maintained)

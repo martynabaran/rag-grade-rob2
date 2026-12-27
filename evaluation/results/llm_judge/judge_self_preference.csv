@@ -1,0 +1,5 @@
+dataset,judge_model,other_family_mean,own_family_mean,n_other,n_own,own_minus_other
+grade_screening,deepseek/deepseek-chat-v3-0324,4.380392156862745,,85,,
+grade_screening,google/gemini-3.6-flash,4.294117647058823,,85,,
+rob2_expert,deepseek/deepseek-chat-v3-0324,4.703589743589744,,325,,
+rob2_expert,google/gemini-3.6-flash,4.446153846153846,,325,,

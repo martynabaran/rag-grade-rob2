@@ -57,15 +57,31 @@ EXAMPLES = [
 # ---------------------------------------------------------------------------
 
 
-def _format_sources(sources: list[str]) -> str:
+def _format_sources(
+    sources: list[str],
+    source_links: list[dict] | None = None,
+) -> str:
+    """Sources list shown under an answer.
+
+    Each entry links to the ORIGINAL publication (title + DOI / publisher page) returned by the
+    backend in `source_links`. Sources without a known original link fall back to the PDF
+    served by the backend; the same fallback applies when talking to an older backend that
+    does not return `source_links`.
+    """
     if not sources:
         return ""
+    info = {link["id"]: link for link in (source_links or [])}
     lines = ["\n\n---\n📚 **Sources:**"]
     for src in sources:
-        if src.startswith("http"):
+        link = info.get(src, {})
+        title = link.get("title") or src
+        url = link.get("url")
+        if url:
+            line = f"- 📄 [{title}]({url})"
+        elif src.startswith("http"):
             line = f"- [{src}]({src})"
         elif src.endswith(".pdf"):
-            line = f"- 📄 [{src}]({FILES_URL}/{DOMAIN}/{src})"
+            line = f"- 📄 [{title}]({FILES_URL}/{DOMAIN}/{src})"
         else:
             line = f"- `{src}`"
         lines.append(line)
@@ -77,7 +93,7 @@ def _call_chat(
     audience: str,
     model: str,
     history: list[dict],
-) -> tuple[str, list[str]]:
+) -> tuple[str, list[str], list[dict]]:
     payload = {
         "domain": DOMAIN,
         "question": question,
@@ -88,7 +104,7 @@ def _call_chat(
     resp = requests.post(f"{BACKEND_URL}/chat", json=payload, timeout=60)
     resp.raise_for_status()
     data = resp.json()
-    return data["answer"], data["sources"]
+    return data["answer"], data["sources"], data.get("source_links", [])
 
 
 def _call_feedback(
@@ -188,12 +204,12 @@ with gr.Blocks(title="RoB2 Tool Assistant", theme=gr.themes.Soft()) as demo:
         if not message.strip():
             return history, "", qa
         try:
-            answer, sources = _call_chat(message, audience, model_label, history)
+            answer, sources, source_links = _call_chat(message, audience, model_label, history)
         except Exception as exc:
             answer = f"⚠️ Backend error: {exc}"
-            sources = []
+            sources, source_links = [], []
 
-        full_answer = answer + _format_sources(sources)
+        full_answer = answer + _format_sources(sources, source_links)
         new_history = history + [
             {"role": "user", "content": message},
             {"role": "assistant", "content": full_answer},

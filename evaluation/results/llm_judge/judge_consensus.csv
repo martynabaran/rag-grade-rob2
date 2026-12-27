@@ -1,0 +1,11 @@
+dataset,generator_model,accuracy,completeness,faithfulness,overall,tier,family,access
+grade_screening,openai/gpt-4.1-nano,4.353,3.706,4.588,4.216,small,openai,proprietary
+grade_screening,meta-llama/llama-3.1-8b-instruct,4.0,3.324,4.529,3.951,small,llama,open
+grade_screening,qwen/qwen-2.5-72b-instruct,4.5,4.294,4.618,4.471,medium,qwen,open
+grade_screening,mistralai/mistral-small-3.2-24b-instruct,4.441,4.206,4.647,4.431,medium,mistral,open
+grade_screening,qwen/qwen3-235b-a22b-2507,4.588,4.412,4.853,4.618,large,qwen,open
+rob2_expert,openai/gpt-4.1-nano,4.438,4.077,4.692,4.402,small,openai,proprietary
+rob2_expert,meta-llama/llama-3.1-8b-instruct,4.308,3.992,4.431,4.244,small,llama,open
+rob2_expert,qwen/qwen-2.5-72b-instruct,4.746,4.615,4.8,4.72,medium,qwen,open
+rob2_expert,mistralai/mistral-small-3.2-24b-instruct,4.685,4.562,4.831,4.693,medium,mistral,open
+rob2_expert,qwen/qwen3-235b-a22b-2507,4.846,4.715,4.885,4.815,large,qwen,open

@@ -1,0 +1,67 @@
+dataset,criterion,group,pair,n,kappa,kappa_quadratic,exact_agreement,within_1
+grade_screening,accuracy,A,deepseek-chat-v3-0324 vs gemini-3.6-flash,35,0.5875420875420876,0.6918238993710693,0.8,1.0
+grade_screening,accuracy,A,ALL (2 judges) Fleiss,35,0.5801199657240789,,,
+grade_screening,accuracy,B,deepseek-chat-v3-0324 vs gemini-3.6-flash,25,0.04513888888888884,0.49541284403669716,0.56,1.0
+grade_screening,accuracy,B,ALL (2 judges) Fleiss,25,0.02309058614564848,,,
+grade_screening,accuracy,C,deepseek-chat-v3-0324 vs gemini-3.6-flash,25,0.1853360488798369,0.46653734238603295,0.36,0.76
+grade_screening,accuracy,C,ALL (2 judges) Fleiss,25,0.1275899672846237,,,
+grade_screening,accuracy,all,deepseek-chat-v3-0324 vs gemini-3.6-flash,85,0.31726907630522083,0.5725871857258719,0.6,0.9294117647058824
+grade_screening,accuracy,all,ALL (2 judges) Fleiss,85,0.29786200194363455,,,
+grade_screening,completeness,A,deepseek-chat-v3-0324 vs gemini-3.6-flash,35,0.3916570104287369,0.6034410407049937,0.5714285714285714,0.8857142857142857
+grade_screening,completeness,A,ALL (2 judges) Fleiss,35,0.37238493723849364,,,
+grade_screening,completeness,B,deepseek-chat-v3-0324 vs gemini-3.6-flash,25,0.12634408602150526,0.6153846153846154,0.48,0.96
+grade_screening,completeness,B,ALL (2 judges) Fleiss,25,0.10468319559228645,,,
+grade_screening,completeness,C,deepseek-chat-v3-0324 vs gemini-3.6-flash,25,0.3096646942800789,0.5549977179370149,0.44,0.8
+grade_screening,completeness,C,ALL (2 judges) Fleiss,25,0.27007299270072993,,,
+grade_screening,completeness,all,deepseek-chat-v3-0324 vs gemini-3.6-flash,85,0.31359353970390313,0.6124763705103969,0.5058823529411764,0.8823529411764706
+grade_screening,completeness,all,ALL (2 judges) Fleiss,85,0.2922985429675885,,,
+grade_screening,faithfulness,A,deepseek-chat-v3-0324 vs gemini-3.6-flash,35,0.0,0.0,0.6,0.9714285714285714
+grade_screening,faithfulness,A,ALL (2 judges) Fleiss,35,-0.2296110414052702,,,
+grade_screening,faithfulness,B,deepseek-chat-v3-0324 vs gemini-3.6-flash,25,0.058577405857740406,0.058577405857740406,0.64,1.0
+grade_screening,faithfulness,B,ALL (2 judges) Fleiss,25,-0.04895104895104907,,,
+grade_screening,faithfulness,C,deepseek-chat-v3-0324 vs gemini-3.6-flash,25,0.004683840749414414,0.3085106382978724,0.32,0.88
+grade_screening,faithfulness,C,ALL (2 judges) Fleiss,25,-0.11695137976346918,,,
+grade_screening,faithfulness,all,deepseek-chat-v3-0324 vs gemini-3.6-flash,85,0.04974846282839562,0.27206851119894604,0.5294117647058824,0.9529411764705882
+grade_screening,faithfulness,all,ALL (2 judges) Fleiss,85,-0.08765195137555983,,,
+rob2_expert,accuracy,General (sec. 1-3),deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.4,0.5792079207920793,0.775,0.875
+rob2_expert,accuracy,General (sec. 1-3),ALL (2 judges) Fleiss,40,0.3803786574870913,,,
+rob2_expert,accuracy,D1 Randomization process,deepseek-chat-v3-0324 vs gemini-3.6-flash,105,0.33544303797468356,0.7468085106382978,0.8476190476190476,0.9428571428571428
+rob2_expert,accuracy,D1 Randomization process,ALL (2 judges) Fleiss,105,0.3317422434367541,,,
+rob2_expert,accuracy,D2 Deviations from intended interventions,deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.2727272727272727,0.6373056994818652,0.6,0.9
+rob2_expert,accuracy,D2 Deviations from intended interventions,ALL (2 judges) Fleiss,40,0.2505854800936767,,,
+rob2_expert,accuracy,D3 Missing outcome data,deepseek-chat-v3-0324 vs gemini-3.6-flash,65,0.5230607966457024,0.7099210435976657,0.8923076923076924,0.9692307692307692
+rob2_expert,accuracy,D3 Missing outcome data,ALL (2 judges) Fleiss,65,0.5192815636555735,,,
+rob2_expert,accuracy,D4 Measurement of the outcome,deepseek-chat-v3-0324 vs gemini-3.6-flash,35,0.24778761061946897,0.2787560884226301,0.5142857142857142,0.6857142857142857
+rob2_expert,accuracy,D4 Measurement of the outcome,ALL (2 judges) Fleiss,35,0.19540229885057467,,,
+rob2_expert,accuracy,D5 Selection of the reported result,deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.2670157068062827,0.5286624203821656,0.65,0.85
+rob2_expert,accuracy,D5 Selection of the reported result,ALL (2 judges) Fleiss,40,0.25581395348837216,,,
+rob2_expert,accuracy,all,deepseek-chat-v3-0324 vs gemini-3.6-flash,325,0.35095303099246666,0.6037619114052274,0.7569230769230769,0.8953846153846153
+rob2_expert,accuracy,all,ALL (2 judges) Fleiss,325,0.3439041218409015,,,
+rob2_expert,completeness,General (sec. 1-3),deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.20424403183023876,0.642512077294686,0.625,0.9
+rob2_expert,completeness,General (sec. 1-3),ALL (2 judges) Fleiss,40,0.18973666441593512,,,
+rob2_expert,completeness,D1 Randomization process,deepseek-chat-v3-0324 vs gemini-3.6-flash,105,0.4657079646017699,0.7947530864197531,0.780952380952381,0.9523809523809523
+rob2_expert,completeness,D1 Randomization process,ALL (2 judges) Fleiss,105,0.4645232815964523,,,
+rob2_expert,completeness,D2 Deviations from intended interventions,deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.38579654510556627,0.7167381974248928,0.6,0.9
+rob2_expert,completeness,D2 Deviations from intended interventions,ALL (2 judges) Fleiss,40,0.3801452784503631,,,
+rob2_expert,completeness,D3 Missing outcome data,deepseek-chat-v3-0324 vs gemini-3.6-flash,65,0.48899371069182396,0.7764705882352941,0.8461538461538461,0.9538461538461539
+rob2_expert,completeness,D3 Missing outcome data,ALL (2 judges) Fleiss,65,0.48758376034686624,,,
+rob2_expert,completeness,D4 Measurement of the outcome,deepseek-chat-v3-0324 vs gemini-3.6-flash,35,0.1657207718501702,0.2834645669291338,0.4,0.5714285714285714
+rob2_expert,completeness,D4 Measurement of the outcome,ALL (2 judges) Fleiss,35,0.07721280602636542,,,
+rob2_expert,completeness,D5 Selection of the reported result,deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.3207547169811321,0.5217391304347826,0.55,0.775
+rob2_expert,completeness,D5 Selection of the reported result,ALL (2 judges) Fleiss,40,0.2867756315007429,,,
+rob2_expert,completeness,all,deepseek-chat-v3-0324 vs gemini-3.6-flash,325,0.36887254901960775,0.6395124428643981,0.683076923076923,0.8769230769230769
+rob2_expert,completeness,all,ALL (2 judges) Fleiss,325,0.3627269006348934,,,
+rob2_expert,faithfulness,General (sec. 1-3),deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.22984356197352585,0.1698595146871008,0.6,0.8
+rob2_expert,faithfulness,General (sec. 1-3),ALL (2 judges) Fleiss,40,0.20348475420037324,,,
+rob2_expert,faithfulness,D1 Randomization process,deepseek-chat-v3-0324 vs gemini-3.6-flash,105,0.38089622641509435,0.6787418920572756,0.9047619047619048,0.9523809523809523
+rob2_expert,faithfulness,D1 Randomization process,ALL (2 judges) Fleiss,105,0.37851435335898265,,,
+rob2_expert,faithfulness,D2 Deviations from intended interventions,deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.331306990881459,0.623059866962306,0.725,0.95
+rob2_expert,faithfulness,D2 Deviations from intended interventions,ALL (2 judges) Fleiss,40,0.32977913175932966,,,
+rob2_expert,faithfulness,D3 Missing outcome data,deepseek-chat-v3-0324 vs gemini-3.6-flash,65,0.14754098360655743,0.4639175257731959,0.8769230769230769,1.0
+rob2_expert,faithfulness,D3 Missing outcome data,ALL (2 judges) Fleiss,65,0.14473684210526244,,,
+rob2_expert,faithfulness,D4 Measurement of the outcome,deepseek-chat-v3-0324 vs gemini-3.6-flash,35,0.1875,0.37005039596832245,0.6285714285714286,0.8857142857142857
+rob2_expert,faithfulness,D4 Measurement of the outcome,ALL (2 judges) Fleiss,35,0.17347865576748397,,,
+rob2_expert,faithfulness,D5 Selection of the reported result,deepseek-chat-v3-0324 vs gemini-3.6-flash,40,0.09433962264150941,0.36823104693140796,0.7,0.85
+rob2_expert,faithfulness,D5 Selection of the reported result,ALL (2 judges) Fleiss,40,0.08221797323135749,,,
+rob2_expert,faithfulness,all,deepseek-chat-v3-0324 vs gemini-3.6-flash,325,0.2695691260514994,0.4554863045830102,0.7846153846153846,0.9230769230769231
+rob2_expert,faithfulness,all,ALL (2 judges) Fleiss,325,0.2656434093513453,,,

@@ -36,7 +36,9 @@ import gradio as gr
 from langchain_community.vectorstores import FAISS
 
 from rag_core import get_embeddings, rag_answer_with_sources, build_llm
-from sources import GRADE_CACHE_DIR, ROB2_CACHE_DIR, GRADE_SOURCE_STATUS, STATUS_PARTIAL
+from sources import (
+    GRADE_CACHE_DIR, ROB2_CACHE_DIR, GRADE_SOURCE_STATUS, STATUS_PARTIAL, resolve_source,
+)
 
 # ---------------------------------------------------------------------------
 # Available models (label shown in UI → OpenRouter model id)
@@ -179,12 +181,13 @@ def _build_prompt(base_prompt: str, audience: str) -> str:
     return base_prompt + AUDIENCE_SUFFIXES.get(audience, "")
 
 
-def _format_sources(sources: list[str], status_map: dict[str, str]) -> str:
+def _format_sources(sources: list[str], status_map: dict[str, str], domain: str = "GRADE") -> str:
     if not sources:
         return ""
     lines = ["\n\n---\n📚 **Sources:**"]
     for src in sources:
-        line = f"- [{src}]({src})" if src.startswith("http") else f"- `{src}`"
+        info = resolve_source(domain, src)  # link to the original publication
+        line = f"- 📄 [{info['title']}]({info['url']})" if info["url"] else f"- `{src}`"
         if status_map.get(src) == STATUS_PARTIAL:
             line += " ⚠️ *partially up-to-date (GRADE Living Map)*"
         lines.append(line)
@@ -266,7 +269,7 @@ def build_chat_tab(
             system_prompt=system_prompt,
             history=history,          # ← conversation context
         )
-        full_answer = answer + _format_sources(sources, status_map or {})
+        full_answer = answer + _format_sources(sources, status_map or {}, domain)
         new_history = history + [
             {"role": "user", "content": message},
             {"role": "assistant", "content": full_answer},
